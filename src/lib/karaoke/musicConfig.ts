@@ -1,4 +1,3 @@
-import "server-only";
 
 const DEFAULT_MODEL = "music_v1";
 const DEFAULT_OUTPUT_FORMAT = "mp3_44100_128";

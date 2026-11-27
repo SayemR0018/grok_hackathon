@@ -1,6 +1,4 @@
-import "server-only";
-import { createHash } from "node:crypto";
-import { Prisma } from "@/generated/prisma/client";
+import { hashString } from "@/lib/engine/seed";
 import { prisma } from "@/lib/db";
 import { getElevenLabsConfig } from "@/lib/elevenlabs/config";
 import { getSubscriptionAllowance, synthesizeSpeech } from "@/lib/elevenlabs/client";
@@ -15,9 +13,7 @@ function usagePeriod(now = new Date()): string {
 }
 
 function audioCacheKey(text: string, voiceId: string, modelId: string, outputFormat: string): string {
-  return createHash("sha256")
-    .update(JSON.stringify({ template: commentaryTemplateVersion(), text, voiceId, modelId, outputFormat }))
-    .digest("hex");
+  return hashString(JSON.stringify({ template: commentaryTemplateVersion(), text, voiceId, modelId, outputFormat }));
 }
 
 export async function prepareCommentaryAudio(
@@ -77,9 +73,6 @@ export async function prepareCommentaryAudio(
     ]);
     return { status: "ready", cacheKey };
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return { status: "ready", cacheKey };
-    }
     console.error("ElevenLabs commentary fell back to captions", error);
     return { status: "unavailable", cacheKey: null };
   }

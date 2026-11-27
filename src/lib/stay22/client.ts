@@ -1,4 +1,3 @@
-import "server-only";
 import type { NormalizedAccommodation } from "@/lib/engine/types";
 import { inferCountryFromText, type CountryInfo } from "@/lib/data/countries";
 import { dedupeAccommodations } from "./dedupe";

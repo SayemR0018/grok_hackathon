@@ -1,4 +1,3 @@
-import "server-only";
 import { z } from "zod";
 import { QUESTION_BANK } from "@/lib/engine/questionnaire";
 import { geminiQuestionTimeoutMs } from "@/lib/gemini/config";

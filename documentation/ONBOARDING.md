@@ -1,5 +1,7 @@
 # Contributor Onboarding
 
+> **Note:** This document describes the original server edition (Postgres/Prisma, Auth0, server API routes, live API keys). The current static edition runs entirely in the browser — see the README and `src/lib/local/`.
+
 This guide gets a new contributor from a clean checkout to a working local demo and points them at the main parts of the codebase.
 
 ## Local Setup

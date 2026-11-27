@@ -1,4 +1,3 @@
-import "server-only";
 import { chooseCommentaryCandidate } from "@/lib/gemini/commentary";
 import { generateTournamentRecap } from "@/lib/gemini/recap";
 import { prisma } from "@/lib/db";

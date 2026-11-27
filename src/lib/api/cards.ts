@@ -1,7 +1,6 @@
-import "server-only";
 import { z } from "zod";
 import type { Rarity } from "@/lib/game/cardStats";
-import type { User } from "@/generated/prisma/client";
+import type { User } from "@/lib/local/models";
 import type { NormalizedAccommodation } from "@/lib/engine/types";
 import {
   cardSellValue,

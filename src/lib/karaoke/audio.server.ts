@@ -1,6 +1,4 @@
-import "server-only";
-import { createHash } from "node:crypto";
-import { Prisma } from "@/generated/prisma/client";
+import { hashString } from "@/lib/engine/seed";
 import { prisma } from "@/lib/db";
 import { getKaraokeMusicConfig } from "./musicConfig";
 import { composeSong } from "./music";
@@ -14,9 +12,7 @@ function usagePeriod(now = new Date()): string {
 }
 
 function songCacheKey(prompt: string, modelId: string, lengthMs: number, outputFormat: string): string {
-  return createHash("sha256")
-    .update(JSON.stringify({ prompt, modelId, lengthMs, outputFormat }))
-    .digest("hex");
+  return hashString(JSON.stringify({ prompt, modelId, lengthMs, outputFormat }));
 }
 
 /**
@@ -70,9 +66,6 @@ export async function prepareKaraokeSongAudio(prompt: string): Promise<KaraokeAu
     ]);
     return { status: "ready", cacheKey };
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return { status: "ready", cacheKey };
-    }
     console.error("ElevenLabs karaoke song generation failed; falling back to lyrics-only", error);
     return { status: "unavailable", cacheKey: null };
   }

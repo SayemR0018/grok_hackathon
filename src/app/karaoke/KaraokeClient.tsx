@@ -23,7 +23,7 @@ export function KaraokeClient() {
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error ?? "Could not start the bonus round");
-        router.push(`/karaoke/${data.duelId}`);
+        router.push(`/karaoke/room?id=${data.duelId}`);
       })
       .catch((e) => setError(e instanceof Error ? e.message : "Could not start the bonus round"));
   }, [fromDuel, router]);

@@ -1,4 +1,3 @@
-import "server-only";
 import type { KaraokeMusicConfig } from "./musicConfig";
 
 const API_BASE = "https://api.elevenlabs.io/v1";

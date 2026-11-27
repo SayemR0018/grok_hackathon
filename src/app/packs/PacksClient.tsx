@@ -139,7 +139,8 @@ export function PacksClient() {
         found: String(search.eligibleCount),
         total: String(search.totalResults),
       });
-      router.push(`/pack/${opened.packId}?${params.toString()}`);
+      params.set("id", opened.packId);
+      router.push(`/pack?${params.toString()}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Pack opening failed");
       setBusy(false);

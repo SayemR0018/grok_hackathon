@@ -1,5 +1,4 @@
-import "server-only";
-import type { KaraokeDuel, User } from "@/generated/prisma/client";
+import type { KaraokeDuel, User } from "@/lib/local/models";
 import type { NormalizedAccommodation } from "@/lib/engine/types";
 import { createRng } from "@/lib/engine/seed";
 import { ApiError, asJson } from "@/lib/api/core";

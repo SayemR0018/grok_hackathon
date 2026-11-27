@@ -1,6 +1,5 @@
-import "server-only";
 import { z } from "zod";
-import type { User } from "@/generated/prisma/client";
+import type { User } from "@/lib/local/models";
 import type { EngineResult, NormalizedAccommodation } from "@/lib/engine/types";
 import { normalizeTravelerAnswers } from "@/lib/engine";
 import {
@@ -57,7 +56,8 @@ export async function listTournaments(user: User) {
   return tournaments.map((tournament) => {
     const rewards = tournament.rewards as unknown as { userWon?: boolean } | null;
     const championSnapshot = tournament.searchApiCall.snapshots.find(
-      (snapshot) => snapshot.stay22PropertyId === tournament.championPropertyId,
+      (snapshot: { stay22PropertyId: string; normalizedData: unknown }) =>
+        snapshot.stay22PropertyId === tournament.championPropertyId,
     );
     const champion = championSnapshot?.normalizedData as
       | NormalizedAccommodation

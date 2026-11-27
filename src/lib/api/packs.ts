@@ -1,6 +1,5 @@
-import "server-only";
 import { z } from "zod";
-import type { User } from "@/generated/prisma/client";
+import type { User } from "@/lib/local/models";
 import { applyHardConstraints } from "@/lib/engine";
 import { createRng, hashString } from "@/lib/engine/seed";
 import { DEFAULT_ENGINE_CONFIG } from "@/lib/engine/types";

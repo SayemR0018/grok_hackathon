@@ -92,7 +92,7 @@ export function PackHistoryClient() {
           {packs?.map((pack) => (
             <Link
               key={pack.packId}
-              href={`/pack/${pack.packId}`}
+              href={`/pack?id=${pack.packId}`}
               className="panel flex items-center justify-between rounded-xl p-4 transition hover:border-cyan-bright/40"
             >
               <div>

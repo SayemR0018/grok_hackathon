@@ -5,26 +5,20 @@
   "scripts": {
     "dev": "next dev",
     "dev:https": "next dev --experimental-https",
-    "build": "prisma migrate dev && next build",
+    "build": "next build && node scripts/flatten-segment-prefetch.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "db:studio": "prisma studio"
+    "preview": "node scripts/serve-static.mjs"
   },
   "dependencies": {
-    "@auth0/nextjs-auth0": "^4.25.0",
     "@dicebear/core": "^10.3.0",
     "@dicebear/styles": "^10.2.0",
-    "@prisma/adapter-pg": "^7.8.0",
-    "@prisma/client": "^7.8.0",
     "country-flag-icons": "^1.6.20",
-    "dotenv": "^17.4.2",
     "framer-motion": "^12.42.2",
     "next": "16.2.10",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "server-only": "^0.0.1",
-    "stripe": "^22.3.2",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -35,15 +29,12 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
-    "prisma": "^7.8.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.10"
   },
   "allowScripts": {
     "unrs-resolver@1.12.2": true,
-    "@prisma/engines@7.8.0": true,
-    "prisma@7.8.0": true,
     "sharp@0.34.5": true
   }
 }

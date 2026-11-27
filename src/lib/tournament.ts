@@ -1,4 +1,3 @@
-import "server-only";
 import { runEngine } from "@/lib/engine";
 import type {
   EngineResult,
@@ -17,7 +16,7 @@ import { searchAccommodations } from "@/lib/stay22/client";
 import { ApiError, asJson } from "@/lib/api/core";
 import { loadSearch } from "@/lib/api/searches";
 import { prisma } from "@/lib/db";
-import type { User } from "@/generated/prisma/client";
+import type { User } from "@/lib/local/models";
 
 const GLOBAL_CUP_OPPONENTS = 15;
 

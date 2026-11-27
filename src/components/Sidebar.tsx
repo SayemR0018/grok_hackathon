@@ -180,7 +180,7 @@ const NAV_ITEMS: NavItem[] = [
     href: "/pack-history",
     label: "Pack History",
     icon: IconPackLab,
-    match: (p) => p.startsWith("/pack-history") || p.startsWith("/pack/"),
+    match: (p) => p.startsWith("/pack-history") || p === "/pack",
   },
   {
     href: "/collection",
@@ -214,7 +214,7 @@ const NAV_ITEMS: NavItem[] = [
      
       p.startsWith("/play") ||
      
-      p.startsWith("/tournament/") ||
+      p === "/tournament" ||
      
       p.startsWith("/duel") ||
       p.startsWith("/karaoke"),

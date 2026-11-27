@@ -1,5 +1,4 @@
-import "server-only";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma } from "@/lib/local/models";
 import { levelForXp } from "@/lib/game/rewards";
 
 /**

@@ -1,5 +1,4 @@
-import "server-only";
-import type { User } from "@/generated/prisma/client";
+import type { User } from "@/lib/local/models";
 import { getTournamentReplay } from "@/lib/api/tournaments";
 import type { MatchResult } from "@/lib/game/matchSim";
 import { buildPlaybackTimeline } from "@/lib/presentation/matchPlayback";

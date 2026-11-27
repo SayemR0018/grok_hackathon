@@ -1,7 +1,3 @@
-import "server-only";
-import { cookies } from "next/headers";
-import { auth0 } from "./auth0";
-
 export interface SessionUser {
   sub: string;
   name: string;
@@ -9,30 +5,18 @@ export interface SessionUser {
   picture: string | null;
 }
 
-export const DEV_SESSION_COOKIE = "cic_dev_session";
-
 /**
- * Session lookup: Auth0 when configured, otherwise the local dev session
- * cookie set by POST /api/dev/login. Local users never have passwords —
- * dev mode is for offline demos only.
+ * Browser-only demo session. The tab's session (sessionStorage) wins so two
+ * tabs can be signed in as different players for live duels; new tabs fall
+ * back to the most recent sign-in (localStorage).
  */
-export async function getSessionUser(): Promise<SessionUser | null> {
-  if (auth0) {
-    const session = await auth0.getSession();
-    if (!session) return null;
-    return {
-      sub: session.user.sub,
-      name: session.user.name ?? session.user.nickname ?? "Traveler",
-      email: session.user.email ?? null,
-      picture: session.user.picture ?? null,
-    };
-  }
+const SESSION_KEY = "cic_session";
 
-  const jar = await cookies();
-  const raw = jar.get(DEV_SESSION_COOKIE)?.value;
-  if (!raw) return null;
+function read(storage: Storage | undefined): SessionUser | null {
   try {
-    const parsed = JSON.parse(Buffer.from(raw, "base64url").toString("utf8"));
+    const raw = storage?.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
     if (typeof parsed.sub !== "string" || !parsed.sub.startsWith("dev|")) return null;
     return {
       sub: parsed.sub,
@@ -45,6 +29,23 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   }
 }
 
+export function getSessionUser(): SessionUser | null {
+  if (typeof window === "undefined") return null;
+  return read(window.sessionStorage) ?? read(window.localStorage);
+}
+
+export function setSessionUser(username: string) {
+  const slug = username.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const value = JSON.stringify({ sub: `dev|${slug}`, name: username });
+  window.sessionStorage.setItem(SESSION_KEY, value);
+  window.localStorage.setItem(SESSION_KEY, value);
+}
+
+export function clearSessionUser() {
+  window.sessionStorage.removeItem(SESSION_KEY);
+  window.localStorage.removeItem(SESSION_KEY);
+}
+
 export function isAuth0Mode(): boolean {
-  return auth0 !== null;
+  return false;
 }

@@ -1,5 +1,7 @@
 # Authentication
 
+> **Note:** This document describes the original server edition (Postgres/Prisma, Auth0, server API routes, live API keys). The current static edition runs entirely in the browser — see the README and `src/lib/local/`.
+
 Check-In Champions has two auth modes:
 
 - **Auth0 mode** when `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, and `AUTH0_SECRET` are all set.

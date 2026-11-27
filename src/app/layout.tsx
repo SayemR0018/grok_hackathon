@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Archivo_Black, Oswald } from "next/font/google";
 import "./globals.css";
 import { Chrome } from "@/components/Chrome";
+import { LocalApiBoot } from "@/components/LocalApiBoot";
 import { PresentationProvider } from "@/components/PresentationCommentary";
 
 const archivo = Archivo({
@@ -43,6 +44,7 @@ export default function RootLayout({
       className={`${archivo.variable} ${archivoBlack.variable} ${oswald.variable} h-full antialiased`}
     >
       <body className="min-h-full">
+        <LocalApiBoot />
         <PresentationProvider>
          <Chrome>{children}</Chrome>
         </PresentationProvider>

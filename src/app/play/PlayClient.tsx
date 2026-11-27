@@ -254,7 +254,7 @@ export function PlayClient() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Tournament failed");
       void refresh();
-      router.push(`/tournament/${data.tournamentId}`);
+      router.push(`/tournament?id=${data.tournamentId}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Tournament failed");
       setStep(mode === "world" ? "card" : "questions");

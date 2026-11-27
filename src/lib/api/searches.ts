@@ -1,6 +1,5 @@
-import "server-only";
 import { z } from "zod";
-import type { User } from "@/generated/prisma/client";
+import type { User } from "@/lib/local/models";
 import {
   applyHardConstraints,
   calculatePoolMetrics,
@@ -183,7 +182,7 @@ export async function loadSearch(apiCallId: string, userId: string): Promise<Sea
   };
 
   const pool = apiCall.snapshots.map(
-    (s) => s.normalizedData as unknown as NormalizedAccommodation,
+    (s: { normalizedData: unknown }) => s.normalizedData as NormalizedAccommodation,
   );
   return { apiCallId: apiCall.id, scope, trip, city: normalizeCity(destination.label), pool };
 }

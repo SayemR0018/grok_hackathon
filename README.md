@@ -6,10 +6,9 @@ Live hotel inventory, turned into collectible cards, tournament drama, and booka
 ![React](https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Auth0](https://img.shields.io/badge/Auth0-Identity-EB5424?style=for-the-badge&logo=auth0&logoColor=white)
-![Stripe](https://img.shields.io/badge/Stripe-Checkout-635BFF?style=for-the-badge&logo=stripe&logoColor=white)
+![Static](https://img.shields.io/badge/Static_Export-Frontend_Only-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![IndexedDB](https://img.shields.io/badge/IndexedDB-Local_Data-FF6F00?style=for-the-badge)
+![Stripe](https://img.shields.io/badge/Stripe-Sandbox_Checkout-635BFF?style=for-the-badge&logo=stripe&logoColor=white)
 ![Framer Motion](https://img.shields.io/badge/Framer_Motion-Animation-0055FF?style=for-the-badge&logo=framer&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-Tested-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
@@ -18,6 +17,11 @@ Live hotel inventory, turned into collectible cards, tournament drama, and booka
 ![Gemini](https://img.shields.io/badge/Gemini-AI_Optional-8E75B2?style=for-the-badge&logo=google-gemini&logoColor=white)
 
 Built at Hack the 6ix.
+
+> **Static edition.** This fork runs entirely in the browser: no server, database, or secrets.
+> `next build` emits a static site (`out/`) that deploys to Vercel as-is. Game data lives in
+> IndexedDB, hotel inventory uses the deterministic mock provider, and coin purchases use a
+> Stripe test-mode sandbox checkout (or real Stripe Payment Links if you configure them).
 
 ## Screenshots
 
@@ -62,23 +66,23 @@ The product is designed for people who do not want another flat list of hotel ca
 - **Duel Mode:** Real-time 1v1 squad duels with three-card lineups.
 - **Champion results:** The winner screen shows booking evidence, match results, highlights, probabilities, and the Stay22 booking link.
 - **Collection and dashboard:** Track cards owned, top pulls, pack count, bookable value, stats, and profile progress.
-- **Coins and packs:** Stripe Checkout supports sandbox coin purchases for pack economy demos.
-- **Authentication:** Auth0 is supported for production. Local dev sign-in works automatically when Auth0 is not configured.
-- **Account reset:** Users can reset local app data while keeping their Auth0 identity.
+- **Coins and packs:** Stripe test-mode coin purchases drive the pack economy — a built-in sandbox checkout, or Stripe-hosted Payment Links when configured.
+- **Sign-in:** Name-only demo sign-in stored in the browser. Each tab can be a different player, so two tabs can duel live.
+- **Account reset:** Users can wipe their local game data from Settings.
 
 ## Tech Stack
 
 | Area         | Technology                                                              |
 | ------------ | ----------------------------------------------------------------------- |
 | Frontend     | Next.js App Router, React 19, TypeScript, Tailwind CSS, Framer Motion   |
-| Backend      | Next.js route handlers, server-only service modules, Zod validation     |
-| Data         | Prisma 7, PostgreSQL, Supabase-ready schema                             |
-| Auth         | Auth0 with local dev fallback sessions                                  |
-| Inventory    | Stay22 server-side integration with deterministic mock mode             |
-| Payments     | Stripe Checkout and signed webhooks                                     |
-| AI and audio | Optional Gemini question/commentary support, optional ElevenLabs speech |
+| "Backend"    | In-browser `/api/*` router (fetch shim) over the original service modules, Zod validation |
+| Data         | IndexedDB via a small Prisma-compatible store (`src/lib/local/store.ts`) |
+| Auth         | Name-only demo sessions (sessionStorage/localStorage)                   |
+| Inventory    | Deterministic mock Stay22 inventory                                     |
+| Payments     | Stripe test-mode sandbox checkout, optional Stripe Payment Links        |
+| AI and audio | Deterministic question bank and caption-only commentary                 |
 | Testing      | Vitest, Playwright, ESLint, TypeScript build checks                     |
-| Deployment   | Vercel target, Postgres database, server-side secrets                   |
+| Deployment   | `output: "export"` static site on Vercel (or any static host)           |
 
 ## Architecture
 
@@ -87,7 +91,7 @@ The most important design choice is separation of authority.
 - `src/lib/engine/` decides recommendations. It is pure, deterministic, and framework-free.
 - `src/lib/game/` turns engine output into cards, brackets, rewards, duels, and match highlights.
 - `src/lib/presentation/` turns trusted events into captions and optional voice. It cannot change outcomes.
-- `src/lib/api/` contains service logic used by thin API route handlers.
+- `src/lib/api/` contains service logic. In this static edition `src/lib/local/api.ts` serves every `/api/*` call from inside the browser, and `src/lib/local/store.ts` persists to IndexedDB.
 - `src/lib/stay22/` owns inventory fetching, mock data, normalization, and dedupe.
 
 That split keeps the fun parts honest. The game can make the journey dramatic, but the recommendation remains explainable and testable.
@@ -97,98 +101,81 @@ That split keeps the fun parts honest. The game can make the journey dramatic, b
 ```text
 src/
   app/
-    api/                 Next.js route handlers
-    coins/               Coin shop and checkout success
+    coins/               Coin shop, sandbox checkout, and checkout success
     collection/          Owned hotel cards
     dashboard/           Account summary and quick trip pack
-    duel/                Live 1v1 squad duels
-    pack/                Pack reveal experience
+    duel/                Live 1v1 squad duels (room at /duel/room?id=…)
+    pack/                Pack reveal experience (/pack?id=…)
     packs/               Trip and global pack builder
     play/                Cup mode selection and card entry
     settings/            Personal settings and account reset
-    tournament/          Broadcast, champion, and results views
+    tournament/          Broadcast, champion, and results views (/tournament?id=…)
   components/            Shared UI, cards, chrome, auth, commentary controls
   lib/
-    api/                 Server-side application services
+    api/                 Application services (run in the browser)
+    local/               IndexedDB store, models, and the in-browser /api router
     data/                Country, flag, and city helpers
     engine/              Deterministic recommendation engine
     game/                Card stats, brackets, match sim, rewards, duels
     presentation/        Commentary events, captions, audio cache
     stay22/              Stay22 client, mock data, normalization, dedupe
-prisma/
-  schema.prisma          Application data model
 documentation/           Architecture, auth, Stripe, ElevenLabs, onboarding, algorithm notes
 scripts/
   e2e.mjs                Browser demo smoke test
+  serve-static.mjs       Local static server for out/ (npm run preview)
+  flatten-segment-prefetch.mjs  Post-export fix so route prefetches resolve on static hosts
 ```
 
 ## Quick Start
 
-Install dependencies:
-
 ```bash
 npm install
-```
-
-Start a local Postgres database:
-
-```bash
-docker run -d --name cic-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=cic \
-  -p 54329:5432 postgres:16-alpine
-```
-
-Create `.env` from `.env.example`, then use the local database URL:
-
-```bash
-DATABASE_URL="postgresql://postgres:postgres@localhost:54329/cic"
-APP_BASE_URL="http://localhost:3000"
-```
-
-Apply migrations and start the app:
-
-```bash
-npx prisma migrate dev
 npm run dev
 ```
 
-Open http://localhost:3000. If no external credentials are configured, the app uses mock Stay22 inventory and local dev sign-in.
+Open http://localhost:3000 and sign in with any name. No database, API keys, or `.env` are needed.
+
+To test the production static build locally:
+
+```bash
+npm run build     # writes the static site to ./out
+npm run preview   # serves ./out on http://localhost:3000
+```
+
+## Deploy to Vercel (static)
+
+1. Import the GitHub repo at **vercel.com/new**. Keep the **Next.js** preset and the default build command (`npm run build`).
+2. Optionally add the `NEXT_PUBLIC_STRIPE_*` variables below.
+3. Click **Deploy**. Vercel serves the exported `out/` folder; no serverless functions or database are created.
 
 ## Environment Variables
 
-| Variable                | Purpose                                           | Required for local demo |
-| ----------------------- | ------------------------------------------------- | ----------------------- |
-| `DATABASE_URL`          | PostgreSQL connection string                      | Yes                     |
-| `APP_BASE_URL`          | Base URL for auth redirects                       | Yes                     |
-| `STAY22_API_KEY`        | Live Stay22 inventory                             | No                      |
-| `STAY22_AFFILIATE_ID`   | Tracked Stay22 booking links                      | No                      |
-| `STAY22_CAMPAIGN`       | Stay22 campaign label                             | No                      |
-| `AUTH0_DOMAIN`          | Auth0 tenant domain                               | No                      |
-| `AUTH0_CLIENT_ID`       | Auth0 app client id                               | No                      |
-| `AUTH0_CLIENT_SECRET`   | Auth0 app client secret                           | No                      |
-| `AUTH0_SECRET`          | Auth0 session secret                              | No                      |
-| `STRIPE_SECRET_KEY`     | Stripe Checkout sessions                          | No                      |
-| `STRIPE_WEBHOOK_SECRET` | Stripe webhook verification                       | No                      |
-| `ELEVENLABS_API_KEY`    | Optional speech generation                        | No                      |
-| `ELEVENLABS_VOICE_ID`   | Optional voice selection                          | No                      |
-| `GEMINI_API_KEY`        | Optional adaptive questions, commentary, and final recap | No                  |
+All are optional and public (`NEXT_PUBLIC_*` values are baked into the static bundle — never put secrets here).
 
-See `.env.example` for every supported setting.
+| Variable                                 | Purpose                                                                 |
+| ---------------------------------------- | ----------------------------------------------------------------------- |
+| `NEXT_PUBLIC_STRIPE_LINK_STARTER`        | Stripe Payment Link (test mode) for the 100-coin tier                   |
+| `NEXT_PUBLIC_STRIPE_LINK_PACK_NIGHT`     | Stripe Payment Link (test mode) for the 1,000-coin tier                 |
+| `NEXT_PUBLIC_STRIPE_LINK_CHAMPION_VAULT` | Stripe Payment Link (test mode) for the 5,100-coin tier                 |
+| `NEXT_PUBLIC_STRIPE_CURRENCY`            | Currency shown in the sandbox checkout (default `cad`)                  |
+| `NEXT_PUBLIC_PRESENTATION_*_MUSIC_URL`   | Optional intro/final/victory music files                                |
+
+Without Payment Links, **Buy Coins** uses the built-in sandbox checkout. See `documentation/STRIPE.md`.
 
 ## Scripts
 
 | Command                | Description                                              |
 | ---------------------- | -------------------------------------------------------- |
 | `npm run dev`          | Start the Next.js development server                     |
-| `npm run build`        | Create a production build                                |
-| `npm run start`        | Run the production server                                |
+| `npm run build`        | Build the static site into `out/`                        |
+| `npm run preview`      | Serve `out/` locally (clean URLs, like Vercel)           |
 | `npm run lint`         | Run ESLint                                               |
 | `npm run test`         | Run the Vitest suite                                     |
-| `npm run db:studio`    | Open Prisma Studio                                       |
-| `node scripts/e2e.mjs` | Run the browser demo smoke test against a running server |
+| `node scripts/e2e.mjs` | Run the browser demo smoke test against a running site   |
 
 ## Demo Flow
 
-1. Sign in with Auth0 or use the local dev sign-in.
+1. Sign in with any name.
 2. Create a Trip Pack for a city such as Toronto.
 3. Open the pack and reveal five hotel cards.
 4. Pick a card for Trip Cup.
@@ -197,13 +184,15 @@ See `.env.example` for every supported setting.
 7. Review the champion, evidence, bracket, and booking link.
 8. Visit the dashboard and collection to see saved progress.
 
-For the Stripe sandbox demo, open **Buy Coins**, choose a tier, and use test card `4242 4242 4242 4242` with any future expiry, CVC, and postal code.
+For the Stripe sandbox demo, open **Buy Coins**, choose a tier, and pay with test card `4242 4242 4242 4242`, any future expiry, and any CVC (`4000 0000 0000 0002` shows a decline).
+
+For a live duel, open a second tab, sign in there with another name, and start a Duel from both tabs.
 
 ## Testing
 
 Current automated coverage:
 
-- Vitest: 71 tests across 10 files.
+- Vitest: 82 tests across 12 files.
 - Engine tests for determinism, shrinkage, Haversine distance, ranking, questionnaire behavior, and champion invariants.
 - Game tests for cards, rarity, rewards, bracket behavior, and match simulation.
 - Presentation tests for safe commentary and match playback.
@@ -221,7 +210,7 @@ For the browser path:
 
 ```bash
 npm run build
-npm run start
+npm run preview
 node scripts/e2e.mjs
 ```
 

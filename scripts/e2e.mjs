@@ -5,7 +5,7 @@ const SHOTS = "./e2e-shots";
 const errors = [];
 
 // The pack-acquisition UI drifts often, so the collection is seeded through the
-// API (dev sign-in + mock Stay22 inventory). Everything the gameplay overhaul
+// in-browser API (dev sign-in + mock Stay22 inventory; see src/lib/local/api.ts). Everything the gameplay overhaul
 // touches — the play-page card fold, the match broadcast, the celebration, and
 // the full results — is then exercised through the real UI below.
 const iso = (d) => d.toISOString().slice(0, 10);
@@ -32,10 +32,23 @@ const step = async (name, fn) => {
   }
 };
 
+// The static build serves /api/* from inside the page, so call it via page fetch.
+const api = (path, init) =>
+  page.evaluate(
+    async ({ path, init }) => {
+      const r = await fetch(path, init);
+      return { ok: r.ok, status: r.status, text: await r.text() };
+    },
+    { path, init },
+  );
 const post = async (path, data) => {
-  const r = await page.request.post(`${BASE}${path}`, { data });
-  if (!r.ok()) throw new Error(`${path} → ${r.status()} ${await r.text()}`);
-  return r.json();
+  const r = await api(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!r.ok) throw new Error(`${path} → ${r.status} ${r.text}`);
+  return JSON.parse(r.text);
 };
 
 await step("landing", async () => {
@@ -58,7 +71,7 @@ await step("seed collection (dev sign-in + two trip packs)", async () => {
     });
     await post("/api/packs/open", { searchId: search.searchId, scope: "trip" });
   }
-  const { cards } = await page.request.get(`${BASE}/api/cards`).then((r) => r.json());
+  const { cards } = JSON.parse((await api("/api/cards")).text);
   if (cards.length < 9) throw new Error(`expected >=9 cards, got ${cards.length}`);
 });
 
@@ -80,7 +93,7 @@ await step("play page — Show More fold", async () => {
 await step("enter the tournament", async () => {
   await page.locator("button:has(.card-face)").first().click();
   await page.getByRole("button", { name: /Enter .* into the tournament/ }).click();
-  await page.waitForURL(/\/tournament\//, { timeout: 30000 });
+  await page.waitForURL(/\/tournament\?id=/, { timeout: 30000 });
 });
 
 await step("broadcast opens on the pitch", async () => {
@@ -123,8 +136,7 @@ await step("rewatch broadcast toggle", async () => {
 
 // Security check: the API never leaks a key (none configured, but check shape anyway).
 await step("no key leakage", async () => {
-  const response = await page.request.get(`${BASE}/api/cards`);
-  const text = await response.text();
+  const { text } = await api("/api/cards");
   if (/api[_-]?key|authorization|bearer/i.test(text)) {
     throw new Error("suspicious credential-like content in API response");
   }

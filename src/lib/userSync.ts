@@ -1,7 +1,6 @@
-import "server-only";
 import { prisma } from "./db";
 import type { SessionUser } from "./auth";
-import type { User } from "@/generated/prisma/client";
+import type { User } from "@/lib/local/models";
 
 /** Upsert the local game profile keyed by auth0Sub (documentation/ideas/IDEA.md "Auth0 + User Model"). */
 export async function syncUser(session: SessionUser): Promise<User> {

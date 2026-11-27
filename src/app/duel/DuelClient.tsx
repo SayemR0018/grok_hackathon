@@ -55,7 +55,7 @@ export function DuelClient() {
       if (!response.ok || cancelledRef.current) return;
       const data = await response.json();
       if (data.status === "active" && !cancelledRef.current) {
-        router.push(`/duel/${duelId}`);
+        router.push(`/duel/room?id=${duelId}`);
       }
     }
 
@@ -88,7 +88,7 @@ export function DuelClient() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not start a match");
       if (data.matched) {
-        router.push(`/duel/${data.duelId}`);
+        router.push(`/duel/room?id=${data.duelId}`);
         return;
       }
       setDuelId(data.duelId);

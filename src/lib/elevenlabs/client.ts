@@ -1,4 +1,3 @@
-import "server-only";
 import type { ElevenLabsConfig } from "./config";
 
 const API_BASE = "https://api.elevenlabs.io/v1";

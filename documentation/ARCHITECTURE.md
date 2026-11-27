@@ -1,5 +1,7 @@
 # Check-In Champions — Final Architecture Plan
 
+> **Note:** This document describes the original server edition (Postgres/Prisma, Auth0, server API routes, live API keys). The current static edition runs entirely in the browser — see the README and `src/lib/local/`.
+
 ## Context
 
 This document consolidates `ideas/IDEA.md`, `ideas/ALGORITHM_DESIGN.md`, `ideas/GAMEPLAY_PACK_IDEAS.md`, and `ideas/ideas_dana.md` into one buildable architecture. Where those docs conflicted, the conflicts have been resolved as follows:

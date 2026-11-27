@@ -32,5 +32,28 @@ export function getCoinTier(tierId: string) {
 }
 
 export function stripeCurrency() {
-  return process.env.STRIPE_CURRENCY?.trim().toLowerCase() || "cad";
+  return process.env.NEXT_PUBLIC_STRIPE_CURRENCY?.trim().toLowerCase() || "cad";
 }
+
+/**
+ * Optional Stripe Payment Links (test mode), one per tier. Payment Links are
+ * Stripe-hosted, so they work from a fully static site with no server or
+ * secret key. Leave unset to use the built-in sandbox checkout page.
+ * NEXT_PUBLIC_* values must be referenced literally so Next can inline them.
+ */
+const PAYMENT_LINKS: Record<CoinTierId, string | undefined> = {
+  starter: process.env.NEXT_PUBLIC_STRIPE_LINK_STARTER,
+  "pack-night": process.env.NEXT_PUBLIC_STRIPE_LINK_PACK_NIGHT,
+  "champion-vault": process.env.NEXT_PUBLIC_STRIPE_LINK_CHAMPION_VAULT,
+};
+
+export function stripePaymentLink(tierId: CoinTierId): string | null {
+  return PAYMENT_LINKS[tierId]?.trim() || null;
+}
+
+/** Stripe test cards accepted by the built-in sandbox checkout. */
+export const SANDBOX_TEST_CARDS = {
+  success: "4242424242424242",
+  declined: "4000000000000002",
+  insufficientFunds: "4000000000009995",
+} as const;

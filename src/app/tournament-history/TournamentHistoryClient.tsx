@@ -103,7 +103,7 @@ export function TournamentHistoryClient() {
             {tournaments?.map((tournament) => (
               <Link
                 key={tournament.tournamentId}
-                href={`/tournament-history/${tournament.tournamentId}`}
+                href={`/tournament-history/view?id=${tournament.tournamentId}`}
                 className={`group relative grid gap-3 overflow-hidden rounded-xl border px-4 py-4 transition sm:grid-cols-[8rem_9rem_minmax(0,1fr)_auto] sm:items-center sm:gap-4 sm:px-5 ${
                   tournament.userWon
                     ? "border-gold/55 bg-[linear-gradient(100deg,rgba(232,179,59,0.18),rgba(16,23,27,0.92)_55%)] shadow-[0_0_24px_-16px_rgba(255,210,94,0.9)] hover:border-gold-bright/80"

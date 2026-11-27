@@ -1,5 +1,7 @@
 # ElevenLabs presentation audio
 
+> **Note:** This document describes the original server edition (Postgres/Prisma, Auth0, server API routes, live API keys). The current static edition runs entirely in the browser — see the README and `src/lib/local/`.
+
 ElevenLabs is an optional presentation adapter. It receives deterministic commentary text after
 the recommendation engine and game simulation have completed. It cannot set a metric, score a
 hotel, choose a match winner, or change the champion.

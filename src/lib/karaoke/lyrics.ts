@@ -1,4 +1,3 @@
-import "server-only";
 import { z } from "zod";
 import type { NormalizedAccommodation } from "@/lib/engine/types";
 

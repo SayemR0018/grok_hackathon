@@ -1,5 +1,4 @@
-import "server-only";
-import type { Duel, Prisma, User } from "@/generated/prisma/client";
+import type { Duel, Prisma, User } from "@/lib/local/models";
 import type { NormalizedAccommodation } from "@/lib/engine/types";
 import { createRng } from "@/lib/engine/seed";
 import { computeCardStats, type CardStats } from "@/lib/game/cardStats";
@@ -29,14 +28,10 @@ export async function startOrJoinDuel(
   if (existing) return { duelId: existing.id, matched: false };
 
   const { duel, matched } = await prisma.$transaction(async (tx) => {
-    const rows = await tx.$queryRaw<{ id: string; player1Id: string }[]>`
-      SELECT id, "player1Id" FROM "Duel"
-      WHERE status = 'waiting' AND "player1Id" != ${user.id}
-      ORDER BY "createdAt" ASC
-      LIMIT 1
-      FOR UPDATE SKIP LOCKED
-    `;
-    const waiting = rows[0];
+    const waiting = await tx.duel.findFirst({
+      where: { status: "waiting", player1Id: { not: user.id } },
+      orderBy: { createdAt: "asc" },
+    });
 
     if (waiting) {
       const joined = await tx.duel.update({

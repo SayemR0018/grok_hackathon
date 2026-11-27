@@ -1,4 +1,3 @@
-import "server-only";
 import { z } from "zod";
 
 const selectionSchema = z.object({ templateIndex: z.number().int().min(0) });

@@ -1,6 +1,5 @@
-import "server-only";
 import { z } from "zod";
-import type { User } from "@/generated/prisma/client";
+import type { User } from "@/lib/local/models";
 import type { NormalizedAccommodation } from "@/lib/engine/types";
 import { computeCardStats, overallRating } from "@/lib/game/cardStats";
 import { computeKaraokeRewards } from "@/lib/karaoke/rewards";
